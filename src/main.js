@@ -1,90 +1,73 @@
-import './style.css';
-import '@fontsource/dancing-script/700.css';
-import * as THREE from 'three';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { decorate } from './environment.js';
-import { addNeighbours } from './neighbours.js';
+import { certifications } from './certifications.js';
 
-const certs = [
- ['Introduction to Model Context Protocol','Anthropic · Apr 2026','https://verify.skilljar.com/c/rvb8t4iukqis'],
- ['Introduction to Agent Skills','Anthropic · Apr 2026','https://verify.skilljar.com/c/scbchvj64dzu'],
- ['Claude Code in Action','Anthropic · Apr 2026','https://verify.skilljar.com/c/k6p523akpz3j'],
- ['Building with the Claude API','Anthropic · Apr 2026','https://verify.skilljar.com/c/aye9ck3vt67y'],
- ['Becoming an AI-First Product Leader','LinkedIn · Apr 2021','https://www.linkedin.com/learning/certificates/f9358e10f487e5a207e553d107bf05ced0aca95153af1f8f2ba6859cc8248e9a/'],
- ['Cloud Native Twelve-Factor Applications','LinkedIn · May 2020','https://www.linkedin.com/learning/certificates/eb849ed76f69594359e1776aacc19381b75e0b0fce47fcf8c514e57d2b3dc3af/'],
- ['Software Architecture: Domain-Driven Design','LinkedIn · Apr 2020','https://www.linkedin.com/learning/certificates/e9aee02292420e0bc571ab8e8612994113a1db82ede82bdf0b315b667edc6704/'],
- ['Designing Emotion: How To Use Design To Move People','LinkedIn · Apr 2020','https://www.linkedin.com/learning/certificates/2f58788d570f3f3a051179e1bc08b0a66eba94cc654cb2ac6e868cb354d32f2b/'],
- ['Python: Data Analysis','LinkedIn · Dec 2019','https://www.linkedin.com/learning/certificates/96828b8eaceb2ec5265dccb3051bebe11f118f3bbbce765e0f75a82eb987f6e1/'],
- ['Statistics Foundations: 1','LinkedIn · Dec 2019','https://www.linkedin.com/learning/certificates/59172288c194eb42cd7830393a4d5a7811ea2f83b5219e2e549611b3eb2fd84b/']
-];
-const content = {
- projects:{title:'Selected projects', lead:'From AI agents to low-bandwidth file systems: a selection of products I’ve helped bring to life.', body:`<article class="entry"><p class="meta">AI platform · BeatBind</p><h3>BeatAI</h3><p>A live AI platform spanning conversational agents, document workflows and media generation. I built multi-provider orchestration, resumable agent execution, connected app workflows and usage metering.</p><a href="https://beatai.io" target="_blank" rel="noopener noreferrer">Visit BeatAI ↗</a></article><article class="entry"><p class="meta">Cloud storage · CODEMASTR</p><h3>Tagifiles</h3><p>Led work on differential synchronization, cross-device collaboration and near-real-time filesystem search, including natural-language content search using vector embeddings.</p></article><article class="entry"><p class="meta">B2B commerce · CODEMASTR</p><h3>Diamond Place</h3><p>Led delivery across merchant, broker and administration portals, backend services and cloud infrastructure, including supplier inventory synchronization.</p></article><article class="entry"><p class="meta">Ticketing · Proof of concept</p><h3>BeatBuy</h3><p>Built an AI-assisted ticketing proof of concept on Base, including custom seat selection. Not yet launched.</p></article>`},
- experience:{title:'Experience',lead:'Hands-on engineering, architecture and product leadership since 2018.',body:`<article class="entry"><p class="meta">Oct 2025 — Present · Remote</p><h3>Chief Technology Officer · BeatBind</h3><p>Leading product engineering and infrastructure for BeatAI, from agent orchestration and security to model-hosting experiments and team collaboration.</p></article><article class="entry"><p class="meta">Apr 2020 — Oct 2025 · Vadodara</p><h3>Senior Software Engineer · CODEMASTR</h3><p>Led architecture and delivery across Tagifiles, Diamond Place and Jewel Place; coordinated engineering, QA, DevOps and external partners.</p></article><article class="entry"><p class="meta">Jun 2018 — Mar 2020 · Vadodara</p><h3>Software Developer · CODEMASTR</h3><p>Built web products, led a React migration and helped shape deployment pipelines and microservices architecture.</p></article><article class="entry"><p class="meta">May 2018 — Jun 2018 · Vadodara</p><h3>Junior Web Developer Intern · Viageneva</h3><p>Researched product flows and delivered an initial SaaS prototype.</p></article>`},
- skills:{title:'Skills & practice',lead:'A broad toolkit, grounded in making useful things work in production.',body:`<article class="entry"><h3>Architecture & leadership</h3><p>System design, software architecture, product planning, technical leadership and mentoring.</p></article><article class="entry"><h3>Engineering</h3><p>Python, TypeScript and JavaScript, Django, React, Spring Boot, PostgreSQL, Redis and Elasticsearch.</p></article><article class="entry"><h3>Cloud & AI</h3><p>AWS, Azure, Docker, CI/CD, DevSecOps, LangGraph, LLM integration, RAG and AI agents.</p></article>`},
- certifications:{title:'Certifications',lead:'Selected learning and credentials.',body:certs.map(([title,issuer,url])=>`<article class="entry"><p class="meta">${issuer}</p><h3>${title}</h3><a href="${url}" target="_blank" rel="noopener noreferrer">View credential ↗</a></article>`).join('')+`<article class="entry"><p class="meta">IIHT · 2017–2018</p><h3>Professional programming training</h3><p>C/C++, PHP, MySQL and AngularJS.</p></article>`}
-};
-const host=document.querySelector('#scene');
-const loader=document.querySelector('#loader');
-function hideLoader(){if(!loader || loader.classList.contains('is-ready'))return;loader.classList.add('is-ready');loader.setAttribute('aria-hidden','true');setTimeout(()=>loader.remove(),500)}
-const reader=document.querySelector('#accessible-content');
-const reduce=matchMedia('(prefers-reduced-motion: reduce)');
-let openSection=()=>{}, closeSection=()=>{}, pageTurn=()=>{};
-document.querySelectorAll('[data-drawer]').forEach(b=>b.addEventListener('click',()=>openSection(b.dataset.drawer)));
-document.querySelector('#back').addEventListener('click',()=>closeSection());
-document.querySelector('#previous').addEventListener('click',()=>pageTurn(-1));
-document.querySelector('#next').addEventListener('click',()=>pageTurn(1));
-window.addEventListener('keydown',e=>{if(e.key==='Escape')closeSection();if(e.key==='ArrowRight')pageTurn(1);if(e.key==='ArrowLeft')pageTurn(-1)});
-try {
- const renderer=new THREE.WebGLRenderer({antialias:devicePixelRatio<2,alpha:false,powerPreference:'low-power'});renderer.setPixelRatio(Math.min(devicePixelRatio,(navigator.deviceMemory && navigator.deviceMemory<=4)?1.4:1.85));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.1;host.appendChild(renderer.domElement);
- const scene=new THREE.Scene();scene.background=new THREE.Color('#b4c7c4');const camera=new THREE.OrthographicCamera(-5,5,3,-3,.1,100);camera.position.set(5,3.7,8);camera.lookAt(0,2,0);scene.add(camera);const controls=new OrbitControls(camera,renderer.domElement);controls.target.set(0,2,0);controls.enableDamping=false;controls.enablePan=false;controls.screenSpacePanning=true;controls.minZoom=1;controls.maxZoom=9;controls.zoomToCursor=true;controls.minPolarAngle=.35;controls.maxPolarAngle=Math.PI*.49;controls.minAzimuthAngle=-.85;controls.maxAzimuthAngle=.85;controls.mouseButtons={LEFT:THREE.MOUSE.ROTATE,MIDDLE:THREE.MOUSE.DOLLY,RIGHT:THREE.MOUSE.ROTATE};controls.touches={ONE:THREE.TOUCH.ROTATE,TWO:THREE.TOUCH.DOLLY_ROTATE};controls.update();
- scene.add(new THREE.HemisphereLight(0xd6e8e6,0x706858,2.0));const sun=new THREE.DirectionalLight(0xfff1d5,3.2);sun.position.set(-4,7,5);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-6,right:6,top:6,bottom:-6,near:.5,far:25});sun.shadow.bias=-.0005;scene.add(sun);
- const mat=(c,roughness=.8,metalness=0)=>new THREE.MeshStandardMaterial({color:c,roughness,metalness});const wood=mat('#76513a'),edge=mat('#543c2d'),dark=mat('#253831'),cream=mat('#d4c8ad'),brass=mat('#ba9a5f',.45,.55),green=mat('#55724d'),earth=mat('#554334'),screen=mat('#273b3b'),skin=mat('#b88d70');
- // Fine-grained procedural timber gives the furniture a material surface without downloaded textures.
- const grainCanvas=document.createElement('canvas');grainCanvas.width=512;grainCanvas.height=512;const gc=grainCanvas.getContext('2d');gc.fillStyle='#a46f4d';gc.fillRect(0,0,512,512);let seed=1831;const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};for(let i=0;i<900;i++){let y=rnd()*512,x=rnd()*512;gc.strokeStyle=`rgba(${rnd()>.5?'46,24,15':'235,180,130'},${.025+rnd()*.10})`;gc.lineWidth=.3+rnd()*1.4;gc.beginPath();gc.moveTo(x,y);gc.bezierCurveTo(x+20,y+rnd()*3,x+80,y-rnd()*3,x+180,y+rnd()*3);gc.stroke()}const grain=new THREE.CanvasTexture(grainCanvas);grain.colorSpace=THREE.SRGBColorSpace;grain.wrapS=grain.wrapT=THREE.RepeatWrapping;wood.map=grain;wood.color.set('#a7846a');wood.needsUpdate=true;
- function box(parent,w,h,d,x,y,z,m){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
- function cyl(parent,rt,rb,h,x,y,z,m,segments=12){let o=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,segments),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
- const root=new THREE.Group();scene.add(root);box(root,7.4,.15,3.8,0,-.1,0,edge);box(root,7.25,.06,3.65,0,0,0,wood);
- // Desk, monitor, lamp and a quiet seated figure.
- box(root,2.65,.12,1.12,-1.65,1.45,-.1,wood);[-2.8,-.5].forEach(x=>[-.55,.35].forEach(z=>box(root,.09,1.4,.09,x,.72,z,edge)));
- box(root,1.02,.66,.07,-1.65,2.04,-.35,dark);box(root,.92,.55,.015,-1.65,2.04,-.305,screen);box(root,.07,.28,.07,-1.65,1.66,-.35,brass);box(root,.5,.03,.28,-1.65,1.51,-.24,edge);
- box(root,.9,.035,.3,-1.55,1.53,.22,dark);
- const keyCanvas=document.createElement('canvas');keyCanvas.width=1024;keyCanvas.height=320;const kc=keyCanvas.getContext('2d');kc.fillStyle='#1b2524';kc.fillRect(0,0,1024,320);kc.fillStyle='#a3b3a6';for(let row=0;row<4;row++)for(let col=0;col<14;col++){kc.fillRect(20+col*70+(row===3?12:0),25+row*69,54,47)}kc.fillStyle='#d6ded1';kc.fillRect(300,239,350,42);const keyTexture=new THREE.CanvasTexture(keyCanvas);keyTexture.colorSpace=THREE.SRGBColorSpace;keyTexture.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());const keysSurface=new THREE.Mesh(new THREE.PlaneGeometry(.86,.26),new THREE.MeshBasicMaterial({map:keyTexture}));keysSurface.rotation.x=-Math.PI/2;keysSurface.position.set(-1.55,1.551,.22);root.add(keysSurface);const mouse=new THREE.Mesh(new THREE.SphereGeometry(1,16,10),new THREE.MeshStandardMaterial({color:'#d5d6c9',roughness:.6}));mouse.scale.set(.075,.035,.11);mouse.position.set(-.97,1.555,.23);mouse.castShadow=true;root.add(mouse);
-
- // The seated figure is built around the seat, with connected limbs and hands at the keyboard.
- const chair=mat('#4a3930'),jacket=mat('#283b3c'),trousers=mat('#29332f'),shoes=mat('#423a33');
- box(root,.72,.10,.64,-1.65,.83,1.04,chair);box(root,.72,.78,.10,-1.65,1.23,1.35,chair);cyl(root,.055,.055,.68,-1.65,.43,1.04,edge);box(root,.78,.06,.12,-1.65,.08,1.04,edge);box(root,.12,.06,.62,-1.65,.08,1.04,edge);
- function limb(a,b,r,material){const from=new THREE.Vector3(...a),to=new THREE.Vector3(...b),delta=to.clone().sub(from);const mesh=new THREE.Mesh(new THREE.CapsuleGeometry(r,Math.max(.01,delta.length()-2*r),5,12),material);mesh.position.copy(from).add(to).multiplyScalar(.5);mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),delta.normalize());mesh.castShadow=true;mesh.receiveShadow=true;root.add(mesh);return mesh}
- const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.245,.36,8,16),jacket);torso.position.set(-1.65,1.32,1.00);torso.scale.set(1,.98,.8);torso.rotation.x=-.08;torso.castShadow=true;root.add(torso);
- cyl(root,.10,.11,.15,-1.65,1.72,.96,skin);const head=new THREE.Mesh(new THREE.SphereGeometry(.225,24,18),skin);head.position.set(-1.65,1.89,.93);head.scale.set(.88,1.08,.92);head.castShadow=true;root.add(head);const hair=new THREE.Mesh(new THREE.SphereGeometry(.224,24,16,0,Math.PI*2,0,Math.PI*.46),edge);hair.position.set(-1.65,1.96,.93);root.add(hair);
- for(const side of [-1,1]){const x=-1.65+side*.19;limb([x,.86,.99],[x,.82,.49],.105,trousers);limb([x,.82,.49],[x,.20,.48],.095,trousers);const foot=box(root,.19,.12,.35,x,.10,.36,shoes);foot.castShadow=true;const shoulder=[-1.65+side*.25,1.56,.96],elbow=[-1.65+side*.36,1.31,.64],wrist=[-1.65+side*.22,1.56,.29];limb(shoulder,elbow,.075,jacket);limb(elbow,wrist,.065,jacket);const hand=new THREE.Mesh(new THREE.SphereGeometry(.067,14,10),skin);hand.scale.set(1,.5,1.35);hand.position.set(wrist[0],1.56,.25);hand.castShadow=true;root.add(hand)}
- // Plant, low polygon leaves for inexpensive rendering.
- cyl(root,.34,.25,.55,.15,.3,-.28,cream,18);cyl(root,.28,.28,.03,.15,.58,-.28,earth,18);
- for(let i=0;i<13;i++){let a=i*Math.PI*2/13;let stem=cyl(root,.015,.02,.85,.15,.99,-.28,green,5);stem.rotation.z=Math.sin(a)*.32;stem.rotation.x=Math.cos(a)*.32;let leaf=new THREE.Mesh(new THREE.SphereGeometry(1,8,6),green);leaf.scale.set(.075,.48,.12);leaf.position.set(.15+Math.sin(a)*.35,1.35+(.08*(i%3)),-.28+Math.cos(a)*.35);leaf.rotation.z=-Math.sin(a)*.85;leaf.rotation.x=Math.cos(a)*.85;root.add(leaf)}
- const cabinet=new THREE.Group();cabinet.position.set(2,0,-.05);root.add(cabinet);box(cabinet,1.8,2.15,1.03,0,1.1,0,edge);box(cabinet,1.93,.1,1.1,0,2.2,0,wood);box(cabinet,1.93,.12,1.1,0,.08,0,wood);
- const drawerGroups=[], keys=['projects','experience','skills','certifications'];
- keys.forEach((key,i)=>{let group=new THREE.Group();group.position.set(0,1.86-i*.47,.54);cabinet.add(group);let face=box(group,1.56,.38,.08,0,0,0,wood);face.userData.key=key;box(group,1.48,.04,.72,0,-.16,-.35,wood);box(group,.04,.28,.72,-.72,0,-.35,wood);box(group,.04,.28,.72,.72,0,-.35,wood);box(group,1.48,.28,.04,0,0,-.69,wood);let plate=box(group,.84,.17,.025,0,0,.085,cream);plate.userData.key=key;const label=document.createElement('canvas');label.width=1024;label.height=256;const ctx=label.getContext('2d');ctx.clearRect(0,0,512,128);ctx.fillStyle='#29362e';ctx.font='bold 103px Georgia';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(key[0].toUpperCase()+key.slice(1),512,128);const tex=new THREE.CanvasTexture(label);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());tex.generateMipmaps=true;tex.minFilter=THREE.LinearMipmapLinearFilter;let labelMesh=new THREE.Mesh(new THREE.PlaneGeometry(.8,.17),new THREE.MeshBasicMaterial({map:tex,transparent:true}));labelMesh.position.z=.101;labelMesh.userData.key=key;group.add(labelMesh);let knob=cyl(group,.045,.045,.04,.56,0,.12,brass);knob.rotation.x=Math.PI/2;let file=box(group,.60,.42,.025,0,.09,-.16,cream);file.visible=false;group.userData.file=file;drawerGroups.push(group)});
- // Use the Sculta-authored drawer front when available; retain the primitive as a fallback.
- new GLTFLoader().load(`${import.meta.env.BASE_URL}models/drawer.glb`,g=>{drawerGroups.forEach(group=>{let replacement=g.scene.clone();replacement.scale.set(1.04,1.52,.67);replacement.position.z=-.035;group.add(replacement);});renderer.shadowMap.needsUpdate=true;draw();hideLoader();},undefined,()=>hideLoader());
-
- decorate({root,scene,box,cyl,wood,edge,dark,brass,cream,THREE});
- addNeighbours(root);
- let docTargetX=0;const documentGroup=new THREE.Group();camera.add(documentGroup);documentGroup.visible=false;documentGroup.position.z=-6;
- const paperTexture=new THREE.CanvasTexture(document.createElement('canvas'));paperTexture.colorSpace=THREE.SRGBColorSpace;paperTexture.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());paperTexture.generateMipmaps=false;paperTexture.minFilter=THREE.LinearFilter;
- const sheet=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({map:paperTexture,transparent:true,depthTest:false,depthWrite:false}));sheet.renderOrder=100;documentGroup.add(sheet);
- const shadow=new THREE.Mesh(new THREE.PlaneGeometry(1.04,1.03),new THREE.MeshBasicMaterial({color:0x344239,transparent:true,opacity:.3}));shadow.material.depthTest=false;shadow.renderOrder=99;shadow.position.set(.04,-.04,-.025);documentGroup.add(shadow);
- let active=null, page=0, pages=[], busy=false, anim=0, selected=null, currentLink=null;
- function getPages(key){const section=content[key], parsed=new DOMParser().parseFromString(section.body,'text/html');const entries=[...parsed.querySelectorAll('article')];return entries.map((entry,i)=>({title:entry.querySelector('h3')?.textContent||section.title,meta:entry.querySelector('.meta')?.textContent||section.title,text:[...entry.querySelectorAll('p:not(.meta)')].map(p=>p.textContent).join(' '),url:entry.querySelector('a')?.href||null,index:i,total:entries.length,section:section.title}));}
- function wrap(ctx,text,x,y,width,lineHeight){let line='';for(const word of text.split(/\s+/)){let test=line?line+' '+word:word;if(ctx.measureText(test).width>width&&line){ctx.fillText(line,x,y);y+=lineHeight;line=word}else line=test}if(line)ctx.fillText(line,x,y);return y+lineHeight}
- function paint(){const d=pages[page], c=paperTexture.image;c.width=1024;c.height=1420;let ctx=c.getContext('2d');ctx.fillStyle='#f3eee2';ctx.fillRect(0,0,c.width,c.height);ctx.strokeStyle='#9f9f8e';ctx.lineWidth=3;ctx.strokeRect(42,42,940,1336);ctx.fillStyle='#4b6051';ctx.font='bold 30px sans-serif';ctx.fillText('ABHIGYAN TIWARI  /  '+d.section.toUpperCase(),90,120);ctx.fillStyle='#293a30';ctx.font='bold 64px Georgia';let y=wrap(ctx,d.title,90,240,850,78);ctx.fillStyle='#465c4d';ctx.font='bold 29px sans-serif';y+=24;y=wrap(ctx,d.meta.toUpperCase(),90,y,840,38);ctx.fillStyle='#34443b';ctx.font='40px sans-serif';y+=60;wrap(ctx,d.text||'Credential issued by '+d.meta+'.',90,y,830,58);ctx.strokeStyle='#aab4a5';ctx.beginPath();ctx.moveTo(90,1210);ctx.lineTo(934,1210);ctx.stroke();ctx.fillStyle='#304b3e';ctx.font='bold 35px sans-serif';ctx.fillText('← ROOM',90,1300);ctx.textAlign='center';ctx.fillText((page+1)+' / '+pages.length,512,1300);ctx.textAlign='right';ctx.fillText(page<pages.length-1?'NEXT →':'FIRST ↺',934,1300);if(d.url){ctx.textAlign='left';ctx.fillText('OPEN LINK ↗',90,1120)}ctx.textAlign='left';paperTexture.needsUpdate=true;currentLink=d.url;reader.innerHTML=`<h2>${d.title}</h2><p>${d.meta}</p><p>${d.text}</p>${d.url?`<a href="${d.url}" target="_blank" rel="noopener noreferrer">Open link</a>`:''}`;document.querySelector('#page-status').textContent=`${d.section}: ${d.title}, page ${page+1} of ${pages.length}`;}
- function draw(){renderer.render(scene,camera)} controls.addEventListener('change',()=>{const target=controls.target, x=THREE.MathUtils.clamp(target.x,-2.9,2.8), y=THREE.MathUtils.clamp(target.y,.7,3.8), z=THREE.MathUtils.clamp(target.z,-1.8,1.2);camera.position.add(new THREE.Vector3(x-target.x,y-target.y,z-target.z));target.set(x,y,z);draw()});controls.addEventListener('end',()=>resize());
- let wasMobile=null;function resize(){let w=host.clientWidth,h=host.clientHeight;renderer.setSize(w,h,false);let a=w/h;let mobile=a<.8;if(mobile!==wasMobile){let targetX=mobile?-.12:0;let dx=targetX-controls.target.x;camera.position.x+=dx;controls.target.x=targetX;controls.update();wasMobile=mobile}let view=mobile?5.7:2.75;camera.left=-view*a;camera.right=view*a;camera.top=view;camera.bottom=-view;camera.updateProjectionMatrix();let sw=Math.min(view*a*1.8,view*1.25)/camera.zoom,sh=sw*1.386;if(sh>view*1.85/camera.zoom){sh=view*1.85/camera.zoom;sw=sh/1.386}sheet.scale.set(sw,sh,1);shadow.scale.set(sw,sh,1);docTargetX=mobile?0:Math.max(0,view*a/camera.zoom-sw*.52-.10);if(active&&!busy)documentGroup.position.x=docTargetX;draw()};new ResizeObserver(resize).observe(host);resize();setTimeout(hideLoader,8000);
- function animate(ms,fn,done){cancelAnimationFrame(anim);let start=performance.now();let dur=reduce.matches?0:ms;busy=true;function tick(now){renderer.shadowMap.needsUpdate=true;let t=dur?Math.min((now-start)/dur,1):1;fn(t);draw();if(t<1)anim=requestAnimationFrame(tick);else{busy=false;done?.()}}anim=requestAnimationFrame(tick)}
- const ease=t=>1-Math.pow(1-t,3);
- openSection=(key)=>{if(busy||active||!content[key])return;controls.enabled=false;active=key;page=0;pages=getPages(key);paint();let i=keys.indexOf(key);selected=drawerGroups[i];let file=selected.userData.file;file.visible=true;document.querySelector('#a11y-nav').hidden=false;animate(1400,t=>{let d=ease(Math.min(t/.42,1));selected.position.z=.54+.75*d;file.position.y=.09+.50*ease(Math.max(0,(t-.18)/.82));if(t>.38){documentGroup.visible=true;let from=selected.getWorldPosition(new THREE.Vector3());camera.worldToLocal(from);let f=ease((t-.38)/.62);documentGroup.position.set(from.x*(1-f)+docTargetX*f,from.y*(1-f),-6);documentGroup.scale.setScalar(.08+.92*f);file.visible=t<.58}},()=>{document.querySelector('#page-status').textContent=`${pages[page].section}: ${pages[page].title}, page 1 of ${pages.length}`})};
- closeSection=()=>{if(!active||busy)return;let dest=selected.getWorldPosition(new THREE.Vector3());camera.worldToLocal(dest);animate(800,t=>{let e=ease(t);documentGroup.scale.setScalar(1-.92*e);documentGroup.position.x=docTargetX+(dest.x-docTargetX)*e;documentGroup.position.y=dest.y*e;selected.position.z=1.29-.75*e;selected.userData.file.visible=t>.65;selected.userData.file.position.y=.59-.5*e},()=>{selected.userData.file.visible=false;documentGroup.visible=false;documentGroup.position.set(0,0,-6);selected=null;active=null;controls.enabled=true;document.querySelector('#a11y-nav').hidden=true;document.querySelector('#page-status').textContent='Room. Choose a drawer.'})};
- pageTurn=(delta)=>{if(!active||busy)return;page=(page+delta+pages.length)%pages.length;paint();animate(260,t=>{documentGroup.rotation.y=Math.sin(t*Math.PI)*.10},()=>documentGroup.rotation.y=0)};
- const ray=new THREE.Raycaster(),pointer=new THREE.Vector2();let pointerStart=null;renderer.domElement.addEventListener('pointerdown',e=>pointerStart={x:e.clientX,y:e.clientY});renderer.domElement.addEventListener('click',e=>{if(busy||!pointerStart||Math.hypot(e.clientX-pointerStart.x,e.clientY-pointerStart.y)>7)return;const rect=renderer.domElement.getBoundingClientRect();pointer.set((e.clientX-rect.left)/rect.width*2-1,-(e.clientY-rect.top)/rect.height*2+1);ray.setFromCamera(pointer,camera);if(active){let hit=ray.intersectObject(sheet)[0];if(!hit){closeSection();return}let uv=hit.uv;if(uv.y<.2){if(uv.x<.35)closeSection();else if(uv.x>.65)pageTurn(1)}else if(uv.y<.3&&uv.x<.55&&currentLink)window.open(currentLink,'_blank','noopener,noreferrer');return}let hits=ray.intersectObjects(drawerGroups,true);let hit=hits.find(h=>h.object.userData.key);if(hit)openSection(hit.object.userData.key)});
- // Subtle life while the room is visible; no continuously animated high-cost effects.
- let last=0;function idle(now){if(!document.hidden&&!active&&!reduce.matches&&now-last>1000/24){sun.intensity=3.2+Math.sin(now*.00065)*.025;draw();last=now}requestAnimationFrame(idle)}requestAnimationFrame(idle);
- }catch(error){hideLoader();console.warn('WebGL unavailable',error);document.querySelector('#fallback').hidden=false;document.querySelector('.accessible').classList.add('fallback-visible');openSection=key=>{const item=content[key];if(!item)return;reader.innerHTML=`<h2>${item.title}</h2><p>${item.lead}</p>${item.body}`;document.querySelector('#a11y-nav').hidden=false};closeSection=()=>{reader.innerHTML='';document.querySelector('#a11y-nav').hidden=true}}
+const iconNames = {'Python':'python','TypeScript':'typescript','JavaScript':'javascript','Django':'django','React':'react','Spring Boot':'springboot','PostgreSQL':'postgresql','Redis':'redis','Elasticsearch':'elasticsearch','Docker':'docker','LangGraph':'langgraph','Qiskit':'qiskit','Alchemy':'alchemy','GitLab':'gitlab','Jenkins':'jenkins','MySQL':'mysql'};
+const genericIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/></svg>';
+document.querySelectorAll('[data-stack]').forEach(group => {
+  group.setAttribute('aria-label','Technology stack');
+  for(const name of group.dataset.stack.split(',')) {
+    const badge = document.createElement('span'); badge.className='tech';
+    badge.innerHTML=iconNames[name] ? `<img src="/icons/${iconNames[name]}.svg" alt="" width="17" height="17" loading="lazy">` : genericIcon;
+    badge.append(document.createTextNode(name)); group.append(badge);
+  }
+});
+document.querySelectorAll('[data-certs]').forEach(list => {
+  const from=Number(list.dataset.certs);
+  for (const [title,issuer,url] of certifications.slice(from,from+Number(list.dataset.count))) {
+    const link=document.createElement('a');link.className='credential';link.href=url;link.target='_blank';link.rel='noopener noreferrer';
+    const meta=document.createElement('span');meta.className='issuer';meta.textContent=issuer;
+    const heading=document.createElement('h3');heading.textContent=title;
+    const arrow=document.createElement('span');arrow.className='credential-arrow';arrow.textContent='↗';arrow.setAttribute('aria-hidden','true');
+    link.append(meta,heading,arrow);list.append(link);
+  }
+});
+document.querySelector('.seat-map').innerHTML='<i></i>'.repeat(32);
+const journey=document.querySelector('#journey');
+const panels=[...journey.querySelectorAll('.panel')];
+const names=['Intro','About','Career','BeatAI','Tagifiles','Diamond Place','BeatBuy','Stack','Delivery','Learning','Foundations','Data & design','Contact'];
+const previous=document.querySelector('#previous');const next=document.querySelector('#next');
+const track=document.querySelector('.chapter-track');
+let active=0;
+panels.forEach((panel,i)=>{const a=document.createElement('a');a.href=`#${panel.id}`;a.setAttribute('aria-label',`${names[i]}, chapter ${i+1}`);track.append(a)});
+const dots=[...track.children];
+function update(){
+  active=Math.max(0,Math.min(panels.length-1,Math.round(journey.scrollLeft/journey.clientWidth)));
+  document.querySelector('#chapter-status').innerHTML=`<span class="status-label">${names[active]} · </span>${active+1} / ${panels.length}`;
+  previous.disabled=active===0;next.disabled=active===panels.length-1;
+  dots.forEach((dot,i)=>{if(i===active)dot.setAttribute('aria-current','step');else dot.removeAttribute('aria-current')});
+  document.querySelectorAll('.site-header nav a').forEach(link=>{if(link.hash===`#${panels[active].dataset.group}`)link.setAttribute('aria-current','location');else link.removeAttribute('aria-current')});
+}
+function go(index,updateHash=true){
+  index=Math.max(0,Math.min(panels.length-1,index));
+  journey.scrollTo({left:index*journey.clientWidth,behavior:'instant'});
+  update();
+  if(updateHash)history.replaceState(null,'',`#${panels[index].id}`);
+}
+previous.addEventListener('click',()=>go(active-1));next.addEventListener('click',()=>go(active+1));
+document.addEventListener('click',event=>{
+  const link=event.target.closest('a[href^="#"]'); if(!link)return;
+  const index=panels.findIndex(panel=>`#${panel.id}`===link.hash);
+  if(index<0)return;event.preventDefault();go(index);
+});
+// Vertical wheels move one horizontal chapter. Trackpads keep native sideways panning.
+let wheelLockedUntil=0;
+journey.addEventListener('wheel',event=>{
+  if(event.ctrlKey||Math.abs(event.deltaX)>Math.abs(event.deltaY)||!event.deltaY)return;
+  event.preventDefault();const now=performance.now();
+  if(now<wheelLockedUntil)return;
+  if(Math.abs(event.deltaY)<8)return;
+  go(active+Math.sign(event.deltaY));wheelLockedUntil=now+450;
+},{passive:false});
+document.addEventListener('keydown',event=>{
+  if(event.altKey||event.ctrlKey||event.metaKey||event.target.matches('input,textarea,select,[contenteditable="true"]'))return;
+  if(event.key==='ArrowRight'||event.key==='PageDown'){event.preventDefault();go(active+1)}
+  if(event.key==='ArrowLeft'||event.key==='PageUp'){event.preventDefault();go(active-1)}
+  if(event.key==='Home'){event.preventDefault();go(0)}
+  if(event.key==='End'){event.preventDefault();go(panels.length-1)}
+});
+// Tab to content in a different chapter brings that chapter into view.
+journey.addEventListener('focusin',event=>{const panel=event.target.closest('.panel');if(panel)go(panels.indexOf(panel))});
+let frame=0;journey.addEventListener('scroll',()=>{cancelAnimationFrame(frame);frame=requestAnimationFrame(update)},{passive:true});
+window.addEventListener('hashchange',()=>{const i=panels.findIndex(p=>`#${p.id}`===location.hash);if(i>=0)go(i,false)});
+let lastWidth=journey.clientWidth;
+new ResizeObserver(()=>{if(journey.clientWidth!==lastWidth){lastWidth=journey.clientWidth;go(active,false)}}).observe(journey);
+const initial=panels.findIndex(p=>`#${p.id}`===location.hash);go(initial<0?0:initial,false);

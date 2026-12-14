@@ -1,7 +1,21 @@
 # Abhigyan Tiwari — portfolio
 
-Interactive 3D portfolio built with Three.js and Vite.
+White cyber-brutalist portfolio with thirteen horizontally scrolling chapters, built with semantic HTML, CSS and a small Vite JavaScript entry. No WebGL or continuous animation.
 
-Run `npm ci` and `npm run dev` to work locally. To update the GitHub Pages site, run `npm run build -- --outDir docs`, then commit and push both the source changes and the generated `docs/` folder to `master`. GitHub Pages serves that folder.
+## Development and deployment
 
-The previous website is preserved on the `archive-original-site` branch.
+Run `npm ci` and `npm run dev` to work locally. To publish to GitHub Pages, run `npm run build -- --outDir docs`, ensure `docs/.nojekyll` exists, and commit/push source plus `docs/` to `master`. Pages serves `master:/docs`.
+
+Navigation supports native horizontal swipe/trackpad, mouse wheels, arrow keys, Page Up/Down, Home/End, direct anchors and previous/next buttons. Contact is the last chapter. All fonts and icons are served locally.
+
+## Content and assets
+
+- `index.html`: biography, project descriptions and layout.
+- `src/certifications.js`: supplied credential links.
+- `src/main.js`: navigation and labeled technology badges. Simple Icons supplies the available brand marks; a neutral stack symbol represents services without bundled brand marks.
+- `public/Abhigyan-Tiwari-Resume.pdf`: the user's supplied resume.
+- `public/images/`: 640, 960 and 1448 pixel WebP versions of the regenerated photograph.
+- `design/paragliding-hd.png`: full-resolution AI-restored master, excluded from browser loading.
+- `design/redesign-notes.md`: art direction and content provenance.
+
+The original website is preserved on `archive-original-site`. The earlier Three.js office is preserved on `archive-3d-office`.
