@@ -52,3 +52,10 @@ Remaining limitations: Exact additional project stacks/URLs await optional user 
 Built-in image_gen edit using the supplied photograph:
 “Use case: identity-preserve. Edit target: supplied paragliding photo. Create a high-definition, clean photographic restoration for the subject's personal portfolio. Preserve the person's recognizable face, sunglasses, helmet, expression, pose, pale ice-blue jacket, red harness, selfie stick, pilot behind, and exact Himalayan landscape and blue sky composition. Improve resolution, natural detail and clarity without changing identity, body, clothing or setting; no stylization, no artificial skin smoothing. Remove only screenshot UI (bottom carousel dots and sound icon and dark edge). Keep natural daylight, cobalt blue sky, snow whites and stone gray. Output a high resolution landscape photograph, ideally 2048 pixels wide or greater. No added text or graphics.”
 Actual returned master: 1448×1086. Responsive WebP derivatives: 640px (~71 KB), 960px (~150 KB), 1448px (~298 KB). No third-party stock photographs or footage used. Font and icon licenses are bundled in public/licenses.
+
+## Follow-up correction — 2026-12-15
+Removed the photo overlay and decorative tag. Grouped projects by employer, current work first: BeatAI, BeatBuy, Tagifiles, Diamond Place. Replaced independently positioned diagram elements with four SVGs whose text, geometry and connectors share one viewBox. Unified desktop/iPad two-column grids and top-aligned project headings.
+
+Stack chapters now follow Process → Frameworks & cloud → Languages & data. Process content includes user-supplied specification-driven development, AI-accelerated engineering, Twelve-Factor principles, domain-driven design and OWASP Top 10 awareness; CI/CD, automated testing and observability come from the resume. This describes working practices, not a certification or compliance claim.
+
+Checked all fourteen panels for text overflow at 320×568, 375×667, 390×844, 768×1024, 1024×768, 1912×910 and 844×390. No overflowing panels detected. Visually inspected the rebuilt BeatAI and Tagifiles diagrams, iPad column alignment and mobile process chapter.

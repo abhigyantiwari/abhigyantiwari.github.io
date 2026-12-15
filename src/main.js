@@ -20,10 +20,10 @@ document.querySelectorAll('[data-certs]').forEach(list => {
     link.append(meta,heading,arrow);list.append(link);
   }
 });
-document.querySelector('.seat-map').innerHTML='<i></i>'.repeat(32);
+
 const journey=document.querySelector('#journey');
 const panels=[...journey.querySelectorAll('.panel')];
-const names=['Intro','About','Career','BeatAI','Tagifiles','Diamond Place','BeatBuy','Stack','Delivery','Learning','Foundations','Data & design','Contact'];
+const names=panels.map(panel => panel.dataset.label || ({intro:'Intro',about:'About',career:'Career',beatai:'BeatAI',beatbuy:'BeatBuy',tagifiles:'Tagifiles','diamond-place':'Diamond Place',learning:'Learning',foundations:'Foundations','data-design':'Data & design',contact:'Contact'})[panel.id]);
 const previous=document.querySelector('#previous');const next=document.querySelector('#next');
 const track=document.querySelector('.chapter-track');
 let active=0;

@@ -1,6 +1,6 @@
 # Abhigyan Tiwari — portfolio
 
-White cyber-brutalist portfolio with thirteen horizontally scrolling chapters, built with semantic HTML, CSS and a small Vite JavaScript entry. No WebGL or continuous animation.
+White cyber-brutalist portfolio with fourteen horizontally scrolling chapters, built with semantic HTML, CSS and a small Vite JavaScript entry. No WebGL or continuous animation.
 
 ## Development and deployment
 
